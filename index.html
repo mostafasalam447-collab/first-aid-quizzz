@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>First Aid Exam 2025</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --bg: #f4f7f6;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding-top: 110px;
+        }
+        /* العداد المثبت */
+        .header-score {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+        .score-box { text-align: center; }
+        .score-box b { font-size: 1.4em; display: block; }
+        .green { color: #2ecc71; }
+        .red { color: #ff7675; }
+
+        .container { max-width: 850px; margin: auto; padding: 20px; }
+        .question-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .question-text {
+            font-size: 1.15em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #34495e;
+            line-height: 1.5;
+        }
+        .options { display: grid; gap: 12px; }
+        button {
+            padding: 14px;
+            border: 2px solid #edeff0;
+            border-radius: 8px;
+            background: #fff;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1em;
+            transition: all 0.2s;
+        }
+        button:hover:not(:disabled) { background: #f9f9f9; border-color: #d1d8dd; }
+        .correct { background: var(--success) !important; color: white !important; border-color: var(--success) !important; }
+        .wrong { background: var(--danger) !important; color: white !important; border-color: var(--danger) !important; }
+        button:disabled { cursor: default; }
+    </style>
+</head>
+<body>
+
+<div class="header-score">
+    <div class="score-box">CORRECT <b class="green" id="correct-count">0</b></div>
+    <div class="score-box">WRONG <b class="red" id="wrong-count">0</b></div>
+    <div class="score-box">PROGRESS <b id="progress">0/94</b></div>
+</div>
+
+<div class="container" id="quiz-container"></div>
+
+<script>
+    const quizData = [
+        { q: "1) Your check of the scene suggests that a victim has suffered an electrical shock. The first thing to do is....", options: ["a) Cover all burns with a dry loose dressing.", "b) Ask a bystander to help you move the victim.", "c) Place the victim on one side with the head down.", "d) Make sure the power is turned off"], correct: 3 },
+        { q: "2) A victim of a car accident has just vomited and now appears to be coughing up blood. He is breathing very quickly and his pulse is weak and fast. What is most likely wrong?", options: ["a) He is having a seizure.", "b) He has internal bleeding.", "c) He is having a heart attack.", "d) He is having a diabetic emergency."], correct: 1 },
+        { q: "3) You are caring for a victim with a burned hand. Put the hand in cool water if....", options: ["a) The burns are very deep", "b) There are burns with open blisters.", "c) The burns are minor with no open blisters.", "d) You should put the hand in cool water for all of the above."], correct: 3 },
+        { q: "4) A victim has lost a lot of blood through a deep cut in his leg. He is breathing fast and seems pail and restless. He is probably....", options: ["a) Having a stroke.", "b) Having a heart attack.", "c) in shock.", "d) Choking."], correct: 2 },
+        { q: "5) For which of the following burn victims should you immediately call your local emergency phone number?", options: ["a) A 40-year-old man who has burned his hand with hot coffee.", "b) A 68-year-old woman who has a blistered grease burn on her hands and arms.", "c) A 26-year-old woman who has a sunburn on her shoulders.", "d) All of the above."], correct: 1 },
+        { q: "6) A 15-year-old boy has just splashed a chemical on his face. After sending someone to call for an ambulance, you would....", options: ["a) Cover the burned area.", "b) Have the victim stay calm until ambulance arrives.", "c) Flush the burned area with large amounts of water until the ambulance arrives.", "d) Immediately drive the victim to the hospital."], correct: 2 },
+        { q: "7) Why should you cover burns with a clean or sterile dressing?", options: ["a) To prevent infection.", "b) To cool burned area.", "c) To keep the burned area warm.", "d) Both a and c"], correct: 0 },
+        { q: "8) You find a person at the bottom of the stairs. He appears to have fallen and seems badly hurt. After sending someone for help, you would....", options: ["a) Roll the victim onto his stomach keeping the head and back in a straight line.", "b) Roll the victim onto one side.", "c) Position victim onto one side.", "d) Attempt to keep the victim from moving."], correct: 3 },
+        { q: "9) A victim has a large piece of glass sticking out of her leg. You should....", options: ["a) Leave the glass in her leg and control the bleeding.", "b) Call your local emergency phone number.", "c) Remove the glass and then control the bleeding.", "d) Both a and b"], correct: 3 },
+        { q: "10) What should be your first concern at the scene where a person has been seriously burned?", options: ["a) Checking the scene for safety.", "b) Checking the victims breathing and pulse.", "c) Calling your local emergency phone number.", "d) Cooling the burned area."], correct: 0 },
+        { q: "11) A woman has fallen and burned her ankle. She says she heard something snap. She looks pale and is sweating. What should you do?", options: ["a) Have the victim walk on the injured ankle.", "b) Care for the injury as if it were serious.", "c) Apply heat and elevate the injury.", "d) Apply a dressing and loosely bandage."], correct: 1 },
+        { q: "12) Which of the following should be done for a person experiencing a heat related illness.", options: ["a) Keep the victim warm.", "b) Force the victim to drink fluids.", "c) Apply cool wet cloths.", "d) Place the victim in warm water."], correct: 2 },
+        { q: "13) Which should be part of your care for a severely bleeding open wound?", options: ["a) Allow the wound to bleed in order to minimize infection.", "b) Apply direct pressure and elevate the injured area. (If no broken bones)", "c) Use a tourniquet to stop all blood flow.", "d) Both b and c"], correct: 1 },
+        { q: "14) What should you do if you think a victim has serious internal bleeding?", options: ["a) Apply heat to the injured area.", "b) Call your local emergency phone number for help.", "c) Place the victim in a sitting position.", "d) Give fluids to replace blood loss."], correct: 1 },
+        { q: "15) Which is the first step when caring for bleeding wounds.", options: ["a) Apply direct pressure with a clean or sterile dressing.", "b) Apply pressure at the pressure point.", "c) Add bulky dressings to reinforce blood-soaked bandages.", "d) Elevate the wound."], correct: 0 },
+        { q: "16) How can you reduce the risk of disease transmission when caring for open, bleeding wounds?", options: ["a) Wash your hands immediately after giving care.", "b) Avoid direct contact with blood.", "c) Use protective barriers such as gloves or plastic wrap.", "d) All of the above."], correct: 3 },
+        { q: "17) Dressing and bandages are used to....", options: ["a) Reduce the victim's pain.", "b) Reduce internal bleeding.", "c) Help control bleeding and prevent infection.", "d) Make it easier to take the victim to the hospital"], correct: 2 },
+        { q: "18) When giving care for external bleeding, what should you do first?", options: ["a) Elevate the injury.", "b) Apply direct pressure.", "c) Apply a loose dressing.", "d) Apply a tourniquet."], correct: 1 },
+        { q: "19) Bandages are used for....", options: ["a) Applying directly to a wound to soak up blood.", "b) To hold dressings in place, apply pressure and control bleeding.", "c) Ease pain.", "d) Small cuts only"], correct: 1 },
+        { q: "20) Dressings and pads....", options: ["a) Should be removed when blood soaked. New ones should be applied.", "b) Are used to help control bleeding and keep germs out.", "c) Are not included in a first aid kit.", "d) Should be applied to a sucking chest wound"], correct: 1 },
+        { q: "21) Which symptoms would indicate internal bleeding?", options: ["a) Rapid weak pulse, Excessive thirst.", "b) Skin that feels cool or moist, or looks pale or bluish.", "c) Tender, swollen, bruised, or hard areas of his body, such as the abdomen.", "d) All of the above."], correct: 3 },
+        { q: "22) Which is not a symptom of shock....", options: ["a) Strong thirst, nausea, or vomiting.", "b) abdominal colic.", "c) Restless or irritability.", "d) Rapid breathing or rapid pulse."], correct: 1 },
+        { q: "23) A first-degree burn....", options: ["a) Involves only the top layer of skin.", "b) Is red and blistered.", "c) Destroys all layers of skin.", "d) Is the most serious of burns."], correct: 0 },
+        { q: "24) When caring for someone who has suffered an electrical burn, you would not....", options: ["a) Check breathing and pulse.", "b) Check for possible fractures.", "c) Cool the burned area.", "d) Treat for shock."], correct: 2 },
+        { q: "25) When caring for a student who is suffering from heat cramps.", options: ["a) Apply cold packs", "b) Give cool water or sports drink.", "c) Have student keep walking slowly to work the cramp out.", "d) Massage the muscle vigorously to increase circulation."], correct: 1 },
+        { q: "26) What symptoms are associated with heat exhaustion....", options: ["a) Cool, moist, pale, or flushed skin.", "b) Rapid weak pulse.", "c) Rapid, shallow breathing.", "d) All of the above."], correct: 3 },
+        { q: "27) Heat stroke....", options: ["a) Causes very high body temperature.", "b) Hot red or dry skin.", "c) Rapid weak pulse, shallow breathing.", "d) All of the above."], correct: 3 },
+        { q: "28) What would you do for a victim who has internal bleeding?", options: ["a) Keep the victim quiet and lying down.", "b) Bend knees to make them comfortable.", "c) Both a and b", "d) None of the above."], correct: 2 },
+        { q: "29) Internal bleeding can be caused by:", options: ["a) Injury", "b) Illness", "c) Medication", "d) All of the above."], correct: 3 },
+        { q: "30) What do you do for a chemical burn?", options: ["a) Flush with water, dry, and cover.", "b) Flush with large amounts of water and cover.", "c) Flush with large amounts of warm water until help arrives.", "d) Flush with large amounts of cool water until help arrives."], correct: 3 },
+        { q: "31) What is more serious?", options: ["a) Heat Stroke", "b) Heat Exhaustion", "c) Heat Cramps", "d) Heat Rash"], correct: 0 },
+        { q: "32) Shock is a condition where:", options: ["a) The respiratory system fails to deliver air to the lungs.", "b) The cardiovascular system fails to deliver blood to the heart.", "c) The circulatory system fails to deliver blood to all parts of the body.", "d) All of the above."], correct: 2 },
+        { q: "33) In general, a splint should be....", options: ["a) Loose, so that the victim can still move the injured limb.", "b) not so tight that it slows circulation.", "c) Tied with cravats over the injured area.", "d) None of the above."], correct: 1 },
+        { q: "34) Splint an injury to a muscle, bone, or joint only when....", options: ["a) You have to move or transport the victim.", "b) You can do so without hurting the victim.", "c) You have splinting materials available.", "d) Both a and b"], correct: 3 },
+        { q: "35) A wound where there is damage to the soft tissue and blood vessels under the skin is called.....", options: ["a) A scrape", "b) A cut", "c) A bruise", "d) An avulsion"], correct: 2 },
+        { q: "36) When caring for a victim with a bloody nose you would not......", options: ["a) Apply an ice pack to the bridge of the nose.", "b) Apply pressure to upper lip just beneath nose.", "c) Have the victim sit with head tilted slightly backward while pinching the nostrils together.", "d) Have the victim sit with head tilted slightly forward while pinching the nostrils together."], correct: 2 },
+        { q: "37) Wounds that would require stitches are....", options: ["a) Over an inch long.", "b) Operation wound.", "c) Bleeding from an artery or uncontrolled bleeding.", "d) All of the above."], correct: 3 },
+        { q: "38) Hypothermia....", options: ["a) Is not life threatening.", "b) Victims must be heated up as fast as possible.", "c) Is caused by exposure to temperatures below freezing", "d) Can be caused by swimming in waters below 70 degrees"], correct: 3 },
+        { q: "39) Soft tissue wounds should be cared for by:", options: ["a) Heat and elastic bandages.", "b) Ice and elevation.", "c) Apply direct pressure on the area to cut down on bleeding under skin.", "d) Both b and c"], correct: 3 },
+        { q: "40) A boy is shot with an arrow through the chest and out the back, what would be the best course of action?", options: ["a) Remove the arrow and apply sterile gauze to the wound.", "b) Do not remove the arrow, place several dressings around the arrow to keep it from moving, bandage the dressings in place around the arrow.", "c) Do not remove the arrow; break off the part out the back, bandage with dressing around the arrow to hold it in place.", "d) Remove the arrow, wash the area, and bandage with sterile gauze."], correct: 1 },
+        { q: "41) A boy has a sliver in his eye, you should….", options: ["a) attempt to remove the splinter with tweezers.", "b) flush the eye with cool water or milk.", "c) Leave the sliver in, Call for help.", "d) Wrap sterile gauze around the head covering both eyes."], correct: 2 },
+        { q: "42) A boy with frostbite on his feet, what should you do?", options: ["a) Rub his feet vigorously until feeling and color return.", "b) Apply hot moist towels to feet and message gently.", "c) Soak feet in warm water, bandage with dry sterile dressing.", "d) Soak feet in warm water not more than 90 degrees; rub feet gently until feeling and color return, then wrap with sterile dressing."], correct: 2 }, // تم التعديل للثالثة c
+        { q: "43) What do you do for a victim who has a bleeding injury to the mouth and you are sure that there is no head, neck, or spine injury.", options: ["a) Keep victim seated with head tilted slightly forward.", "b) Keep victim seated with head tilted slightly backward.", "c) Have the victim lie down on their side.", "d) Either a or c"], correct: 0 },
+        { q: "44) What is an open fracture?", options: ["a) A fracture in which the bone ends can move around.", "b) A fracture in which the bone is exposed as the skin is broken.", "c) A fracture which causes complications such as a punctured lung.", "d) A fracture in which the bone has bent and split."], correct: 1 },
+        { q: "45) Which medical condition will develop from severe blood loss?", options: ["a) Shock.", "b) Hypoglycemia.", "c) Anaphylaxis.", "d) Hypothermia"], correct: 0 },
+        { q: "46) What names are given to the three different depths of burns?", options: ["a) Small, medium and large.", "b) First, second and third degree.", "c) Minor, medium and severe.", "d) Superficial, partial thickness, full thickness."], correct: 1 },
+        { q: "47) The purpose of placing an injured arm in a sling is to allow the arm to.", options: ["a. heal", "b. strengthen", "c. rest", "d. swell"], correct: 2 },
+        { q: "48) Which of the following is NOT a benefit of placing ice on a fracture?", options: ["a. decreased healing", "b. reduced pain", "c. decreased swelling", "d. reduced bleeding"], correct: 0 },
+        { q: "49. A person, who is unconscious, not breathing, has a no pulse, needs….", options: ["a) CPR", "b) abdominal thrust maneuver.", "c) Rescue breathing.", "d) Back blows and chest thrusts."], correct: 0 },
+        { q: "50. A victim of a car accident has just vomited and now appears to be coughing up -blood. He is breathing very quickly, and his pulse is weak and fast. What is most likely wrong?", options: ["a) He is having a seizure.", "b) He has internal bleeding.", "c) He is having a heart attack.", "d) He is having a diabetic emergency."], correct: 1 },
+        { q: "51. A victim has lost a lot of blood through a deep cut in his leg. He is breathing fast and seems pail and restless. He is probably….", options: ["a) Having a stroke.", "b) Having a heart attack.", "c) In shock.", "d) Choking."], correct: 2 },
+        { q: "52. Which is not a symptom of heart attack.", options: ["a) Chest pain.", "b) Red, hot, or dry skin.", "c) Pale or bluish in color.", "d) Profuse sweating"], correct: 1 },
+        { q: "53. When performing adult CPR, you give….", options: ["a) 2 slow breaths and 30 chest compressions.", "b) 1 slow breath and 10 chest compressions.", "c) 5 slow breaths and 10 chest compressions.", "d) 3 slow breaths and 15 chest compressions."], correct: 0 },
+        { q: "54. When performing CPR on a child you give….", options: ["a) 4 slow breaths and 20 chest compressions.", "b) 1 slow breath and 5 chest compressions.", "c) 2 slow breaths and 30 chest compressions.", "d) 2 slow breaths and 15 chest compressions"], correct: 2 },
+        { q: "55. When caring for a choking infant, what position is the infant held in?", options: ["a) Upside down by the ankles and shoulders.", "b) Face up on a flat surface.", "c) Face down on your forearm with head lower than the body.", "d) Face down on your knee, with head lower than the body."], correct: 2 },
+        { q: "56. You have a person who is conscious, and refuses help, now become unconscious state, what should you do?", options: ["a) Permission is “Implied” if the victim is unconscious.", "b) Start CPR", "c) Call 123 and wait until professional help arrives.", "d) Head tilt chain left"], correct: 0 },
+        { q: "57. A man is having a heart attack, he has medication with him, what should You do?", options: ["a) Give the medicine to him placing it under the tongue, Call 123.", "b) Assist him with the medicine, call 123, and reassure him until help arrives.", "c) Call 123, place medicine in mouth and begin CPR.", "d) Have the victim lay down, Call 123."], correct: 1 },
+        { q: "58. A girl is not breathing but has a pulse, what would be the best course of action?", options: ["a) Call 123 and begin CPR immediately.", "b) Call 123 and begin rescue breathing.", "c) Call 123, check for blocked airway, begin CPR.", "d) Call 123, and wait for professional medical help to arrive"], correct: 1 },
+        { q: "59. Where would you check the pulse on a 12-year-old boy?", options: ["a) On the inside of the arm between the elbow and shoulder.", "b) At the side of the neck", "c) On the inside of the wrist.", "d) at the foot dorsalis pedis artery"], correct: 1 },
+        { q: "60. The goal of CPR is to oxygenated blood to vital organs like the --- ------ and ----- .", options: ["a) Spleen, pancreas", "b) Stomach, kidney", "c) Heart, brain", "d) Foot and hand"], correct: 2 },
+        { q: "61. When performing CPR on an adult, how deep should the chest compressions be?", options: ["a) 1-2 cm", "b) 3-4 cm", "c) 2-3cm", "d) 5-6 cm"], correct: 3 },
+        { q: "62. A first aid responder should move a victim when….", options: ["a) We should move any victim at any time.", "b) The victim is in a dangerous position.", "c) Never move a victim", "d) Both a & b"], correct: 1 },
+        { q: "63. An eight-year-old child is unconscious, and the airway is blocked. You should:", options: ["a) Give abdominal thrusts", "b) Begin CPR", "c) Begin blind search in victim mouth.", "d) All of the above"], correct: 1 },
+        { q: "64. Exhaled air contains about ------- percent oxygen.", options: ["a) 13%", "b) 16%", "c) 21%", "d) 24 %"], correct: 1 },
+        { q: "65. Which symptoms would indicate internal bleeding?", options: ["a) Rapid weak pulse, Excessive thirst.", "b) Skin that feels cool or moist or looks pale or bluish.", "c) Tender, swollen, bruised, or hard areas of his body, such as the abdomen.", "d) All of the above."], correct: 3 },
+        { q: "66. A stroke consists of which following signs.", options: ["a) Chest pain", "b) Sweaty", "c) Weakness", "d) Nausea"], correct: 2 },
+        { q: "67. Which of the following can cause a stroke?", options: ["a) A blood clot in an artery in the brain.", "b) A blood clot in an artery in the heart.", "c) A blood clot in an artery in the leg.", "d) A blood clot in an artery in the lungs."], correct: 0 },
+        { q: "68. The recommended rate of compression for an adult is:", options: ["a) 80-100 per minute.", "b) 100-120 per minute.", "c) 120-140 per minute.", "d) 140-160 per minute."], correct: 1 },
+        { q: "69. What would you do for a victim who has internal bleeding?", options: ["a) Keep the victim quiet and lying down.", "b) Bend knees to make them comfortable.", "c) Both a and b", "d) None of the above."], correct: 2 },
+        { q: "70. You are a lone first aider and have an unconscious non-breathing adult, what should you do first?", options: ["a) Start CPR with 30 chest compressions.", "b) Give five initial rescue breaths.", "c) Call 123 requesting AED (defibrillator) and ambulance.", "d) Give two initial rescue breaths"], correct: 2 },
+        { q: "71. The first leading cause of death worldwide is:", options: ["a) Heat Stroke.", "b) Heat Exhaustion.", "c) Acute ischemic stroke.", "d) Acute coronary syndrome (heart attack)."], correct: 3 },
+        { q: "72. Symptoms of a Stroke can be:", options: ["a) Poisoning, burns, and/or blood loss.", "b) Droopy face, arm, and/or speech.", "c) Lack of oxygen, wheezing, and/or sweating.", "d) Shoulder pain."], correct: 1 },
+        { q: "73. You should ask the patient if He/ She is okay before performing CPR.", options: ["a) True", "b) False"], correct: 0 },
+        { q: "74. How long should you check for breathing with unconscious victim", options: ["a) Do not check for breathing, continue chest compressions.", "b) Not more than 2 seconds.", "c) Not more than 5 seconds.", "d) Not more than 10 seconds."], correct: 3 },
+        { q: "75. When you try to give an unresponsive adult a rescue breath and the chest does not appear to rise, what would you do next?", options: ["a) Perform abdominal thrusts.", "b) Begin CPR.", "c) Go call 123.", "d) Repeat the head tilt/chin lift maneuver and attempt the breath again."], correct: 3 },
+        { q: "76. While dining out in a restaurant you hear a mother cry out that her six-month-old child, who was given some toys by an older child, is gagging. His mouth area is turning blue and he’s unable to take a breath or cry out. What would you do first in this scenario?", options: ["a) Begin CPR", "b) Attempt rescue breaths then compressions", "c) Deliver back blows and chest thrusts", "d) Blind finger Sweep."], correct: 2 },
+        { q: "77. What would your next step be after you are performing single-person CPR and the AED (Automatic External Defibrillator) advises a shock?", options: ["a) call help", "b) resume CPR", "c) check for pulse", "d) resume ventilation"], correct: 1 },
+        { q: "78. Placing an unconscious, breathing victim in the recovery position is important to maintain an open airway and to minimize the potential of blood and vomit to cause obstruction.", options: ["a) True", "b) False"], correct: 0 },
+        { q: "79. What is a faint?", options: ["a) A response to fear.", "b) A cardiac arrest patient.", "c)A brief loss of consciousness.", "d) A sign of flu."], correct: 2 },
+        { q: "80. The complete medical terminology for CPR is…", options: ["a) cardiac pulse restart", "b) cardiopulmonary resuscitation", "c) complex pulmonary radiation", "d) cardiac pulmonary rebound"], correct: 1 },
+        { q: "81. what is the medical term for a short-lived loss brain function after head trauma?", options: ["a) amnesia", "b) concussion", "c) atrophy", "d) vertigo"], correct: 1 },
+        { q: "82. While performing CPR on an infant, another rescuer appears on the scene, what do you do next?", options: ["a) Immediately transport the patient", "b) Wait until exhausted then switch", "c) Second rescuer help with CPR", "d) Have second rescuer begin ventilation ratio 30:2"], correct: 3 },
+        { q: "83. You’re having lunch with a friend and he begins to choke on some food. He can’t speak, breathe or cough it up. How can you help?", options: ["a) Put your fingers down his throat to dislodge the obstruction", "b) Do abdominal thrust", "c) Start CPR", "d) Continuous back slaps"], correct: 1 },
+        { q: "84. You’re having lunch with a friend and he begins to choke on some food. He can speak, breathe and cough. How can you help?", options: ["a) Put your fingers down his throat to dislodge the obstruction", "b) Do abdominal thrust", "c) Encourage him to cough and stay with him", "d) Continuous back slaps"], correct: 2 },
+        { q: "85. Which has the patient priorities in the right order", options: ["a) Bone trauma, Burn, Breathing", "b) Breathing, Bleeding, Burn, Bone trauma", "c) Bleeding, Breathing, Bone, Burn", "d) Burn, Breathing, Bone, Bleeding"], correct: 1 },
+        { q: "86. What is the first action when examining patient", options: ["a) Breathing", "b) Pulse", "c) Speak to the victim and shake shoulder", "d) External bleeding"], correct: 2 },
+        { q: "87. How to recognize a patient with a fractured skull?", options: ["a) He or she has a blurred vision", "b) He or she has headache", "c) Watery blood or clear fluid coming out of the ear or nose", "d) He is coughing"], correct: 2 },
+        { q: "88. When you start CPR and you will check pulse", options: ["a) Not more than 5 seconds", "b) Not more than 3 seconds", "c) Not more than 10 seconds", "d) Not more than 15 seconds"], correct: 2 },
+        { q: "89. The Egyptian ambulance service telephone number is", options: ["a) 112", "b) 123", "c) 111", "d) 122"], correct: 1 },
+        { q: "90. What would you give to someone who seems to have a heart attack?", options: ["a) Massage", "b) Aspirin", "c) Water", "d) CPR"], correct: 1 },
+        { q: "91. Which of the following is not type of head injuries", options: ["a) Concussion", "b) Brain contusion", "c) Skull fracture", "d) Vomiting blood"], correct: 3 },
+        { q: "92. Brief or partial loss of conscious level and loss of memory of events at the time of, or immediately preceding the injury is symptoms of", options: ["a) Concussion", "b) Skull fracture", "c) Brain contusion", "d) Brain tumor"], correct: 0 },
+        { q: "93. Why should you cover burns with a clean or sterile dressing?", options: ["a) To prevent infection.", "b) To cool burned area.", "c) To keep the burned area warm.", "d) Both a and c"], correct: 0 },
+        { q: "94. Second-degree burn….", options: ["a) Involves only the top layer of skin.", "b) Is red and blistered.", "c) Destroys all layers of skin.", "d) Is the most serious of burns"], correct: 1 }
+    ];
+
+    let correctCount = 0, wrongCount = 0, totalAnswered = 0;
+    const container = document.getElementById('quiz-container');
+
+    function renderQuiz() {
+        quizData.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.innerHTML = `<div class="question-text">${item.q}</div><div class="options" id="opt-${index}"></div>`;
+            const optionsDiv = card.querySelector('.options');
+
+            item.options.forEach((optText, optIdx) => {
+                const btn = document.createElement('button');
+                btn.innerText = optText;
+                btn.onclick = () => handleAnswer(btn, optIdx, item.correct, optionsDiv);
+                optionsDiv.appendChild(btn);
+            });
+            container.appendChild(card);
+        });
+    }
+
+    function handleAnswer(selectedBtn, selectedIdx, correctIdx, parent) {
+        totalAnswered++;
+        const buttons = parent.querySelectorAll('button');
+
+        if (selectedIdx === correctIdx) {
+            selectedBtn.classList.add('correct');
+            correctCount++;
+        } else {
+            selectedBtn.classList.add('wrong');
+            buttons[correctIdx].classList.add('correct');
+            wrongCount++;
+        }
+
+        buttons.forEach(b => b.disabled = true);
+        document.getElementById('correct-count').innerText = correctCount;
+        document.getElementById('wrong-count').innerText = wrongCount;
+        document.getElementById('progress').innerText = `${totalAnswered}/94`;
+    }
+
+    renderQuiz();
+</script>
+</body>
+</html>
+
